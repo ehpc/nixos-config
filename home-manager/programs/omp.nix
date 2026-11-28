@@ -22,6 +22,8 @@ let
     };
 
     find.enabled = "on";
+    hideThinkingBlock = true;
+    display.hideToolActivity = true;
 
     retry = {
       modelFallback = true;
