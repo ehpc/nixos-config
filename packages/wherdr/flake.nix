@@ -16,10 +16,10 @@
       mkWherdr =
         pkgs:
         let
-          version = "1.3.4";
+          version = "2.5.0";
           src = pkgs.fetchzip {
             url = "https://registry.npmjs.org/wherdr/-/wherdr-${version}.tgz";
-            hash = "sha256-lkmefT5+ntb23FnZgGdwBz+KiCv6uZoqsgYJ1VgsGNk=";
+            hash = "sha256-AV9ZA/+nanr+gbw63WvHNjaGUbFNJJg8iXzOh9q3qSY=";
           };
           qrcode-terminal = pkgs.fetchzip {
             url = "https://registry.npmjs.org/qrcode-terminal/-/qrcode-terminal-0.12.0.tgz";

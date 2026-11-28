@@ -7,6 +7,7 @@
 
       wget
       curl
+      openssl
 
       unzip
       ripgrep

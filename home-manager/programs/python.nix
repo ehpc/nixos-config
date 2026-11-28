@@ -7,6 +7,8 @@
   home.packages = with pkgs; [
     (python3.withPackages (
       python-pkgs: with python-pkgs; [
+        modal
+
         pip
         setuptools
         wheel
@@ -19,6 +21,7 @@
         statsmodels
       ]
     ))
+
 
     pkgsUnstable.ty
   ];

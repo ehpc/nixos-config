@@ -50,6 +50,8 @@ in
   systemd.user.services.herdr = {
     Unit = {
       Description = "Herdr headless terminal workspace server";
+      # Apply the new server binary on the next start, not by killing live agents.
+      X-SwitchMethod = "keep-old";
     };
     Service = {
       Type = "exec";

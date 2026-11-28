@@ -1,6 +1,9 @@
 # nixos-config
 My NixOS configurations
 
+Common system CLI tools, including OpenSSL (`openssl`), are declared in
+`modules/system-packages.nix` and installed on the system PATH after a rebuild.
+
 ## omp settings
 
 `home-manager/programs/omp.nix` declares the saved omp preferences and installs
@@ -56,9 +59,13 @@ Apply the configuration:
 sudo nixos-rebuild switch --flake .#ehpc-desktop
 ```
 
-The package is pinned to wherdr 1.3.4 in `packages/wherdr/flake.nix`; upgrades
+The package is pinned to wherdr 2.5.0 in `packages/wherdr/flake.nix`; upgrades
 are applied through the rebuild above, not wherdr's in-app updater.
 Passkeys and settings remain in `~/.local/share/wherdr`.
+Back up that directory before upgrading from 1.x. Version 2 removes the legacy
+herdr-projects 0.2 integration; its Board requires herdr-projects 1.2.1 or later.
+Herdr itself still requires version 0.9.1 or later. After upgrading, open each
+browser once to migrate shared display preferences into `settings.json`.
 
 Tailscale must already be signed in on this computer, with MagicDNS and HTTPS
 certificates enabled for the tailnet. On a fresh installation, run
@@ -127,3 +134,27 @@ nmcli connection modify uuid 6ba4853b-ef52-4935-8fe8-002c1e5068b2 \
   802-11-wireless.band "" 802-11-wireless.bssid ""
 nmcli connection up uuid 6ba4853b-ef52-4935-8fe8-002c1e5068b2
 ```
+
+## Updating AI tools
+
+omp, Claude Code, Codex, Herdr, and the standalone ONNX Runtime come from the
+shared `nixpkgs-unstable` input. Updating that input also updates unrelated
+unstable desktop and audio packages; the stable NixOS input is separate.
+The current refresh uses nixpkgs revision
+`1c89083e451e891152365b799595cf7790a43325`.
+
+wherdr, Playwright CLI, and audio-separator have explicit version and source
+hash pins in their respective `packages/*/flake.nix` files. Update those pins
+and dependency hashes as well as refreshing their local flake inputs.
+The audio-separator overlay uses the stable Python package set; its Python
+ONNX dependency is distinct from the separately installed unstable ONNX Runtime.
+
+Herdr's user service uses `X-SwitchMethod=keep-old`, so rebuilding installs its
+new binary without restarting a running server and interrupting agents. The
+server uses the new version on its next start. Wait for important work to finish
+before deliberately restarting it or rebooting; live shell processes do not
+survive a full server restart.
+
+Apply the updated toolchain with the exact rebuild command documented above.
+Restart existing agent applications when convenient to use their new binaries,
+and refresh wherdr in the browser.

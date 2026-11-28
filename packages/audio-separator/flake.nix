@@ -70,13 +70,13 @@
 
           audio-separator = pp.buildPythonApplication rec {
             pname = "audio-separator";
-            version = "0.44.1";
+            version = "0.48.0";
             pyproject = true;
-
+            disabled = py.pythonOlder "3.10" || py.version == "3.14.1";
             src = pp.fetchPypi {
               pname = "audio_separator";
               inherit version;
-              hash = "sha256-UFx4wgXOLmryen5zwbSlmwzHyDSiq92Ts/XNr488sm8=";
+              hash = "sha256-X4D0AyqoRNXotclYpEDD1wK/A+iiwWO/GZ4CPpmeppU=";
             };
 
             postPatch = ''
@@ -90,9 +90,6 @@
               "samplerate"
               "beartype"
               "rotary-embedding-torch"
-              "torch"
-              "scipy"
-              "numpy"
             ];
 
             dependencies =
@@ -100,6 +97,7 @@
               [
                 requests
                 numpy
+                packaging
                 librosa
                 samplerate
                 six
@@ -138,7 +136,7 @@
 
             meta = with pkgs.lib; {
               description = "Easy to use audio stem separation, using various models from UVR";
-              homepage = "https://github.com/nomadkaraoke/python-audio-separator";
+              homepage = "https://github.com/karaokenerds/python-audio-separator";
               license = licenses.mit;
               mainProgram = "audio-separator";
             };
