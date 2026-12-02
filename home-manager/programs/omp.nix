@@ -23,7 +23,7 @@ let
 
     find.enabled = "on";
     hideThinkingBlock = true;
-    display.hideToolActivity = true;
+    display.toolActivity = "hidden";
 
     retry = {
       modelFallback = true;

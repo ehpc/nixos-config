@@ -9,6 +9,10 @@ Launch JACK applications with `pw-jack <application>`; PipeWire no longer sets
 a global JACK `LD_LIBRARY_PATH` override. Restart existing sessions to clear the
 old environment after rebuilding.
 
+The stable OS inputs track NixOS 26.11, Home Manager release-26.11, and
+nix-darwin-26.11. `stateVersion` values stay unchanged during upgrades: they
+control persistent-data compatibility, not the installed release.
+
 ## omp settings
 
 `home-manager/programs/omp.nix` declares the saved omp preferences and installs
@@ -30,7 +34,7 @@ included when rebuilding or cloning the flake for a reinstall.
 
 The transcript hides thinking blocks and model-initiated tool calls/results,
 leaving the conversation visible (`hideThinkingBlock = true` and
-`display.hideToolActivity = true`). These are display preferences only:
+`display.toolActivity = "hidden"`). These are display preferences only:
 model reasoning stays enabled and token usage is unchanged.
 
 Model routing is Codex-first: Sol handles the main agent, planning, and review;
@@ -48,7 +52,7 @@ billed at API token prices; OpenRouter fallback requests spend OpenRouter credit
 ## Official Herdr app and iPhone access
 
 `home-manager/programs/herdr.nix` installs the official Herdr app 0.1.18 and
-herdr-core 0.1.22 from pinned, checksum-verified releases in
+herdr-core 0.1.23 from pinned, checksum-verified releases in
 `packages/herdr-app` and `packages/herdr-core`. Updates are made through Nix,
 not the apps' mutable installers. `hc`, `herdr-core`, and `herdr-app` also have
 managed launchers in `~/.local/bin`.
@@ -157,7 +161,7 @@ omp, Claude Code, Codex, and the standalone ONNX Runtime come from the
 shared `nixpkgs-unstable` input. Updating that input also updates unrelated
 unstable desktop and audio packages; the stable NixOS input is separate.
 The current refresh uses nixpkgs revision
-`1c89083e451e891152365b799595cf7790a43325`.
+`c555305170f8bdcc9d420912c04cdf3d6d61d08c`.
 
 The official Herdr app and herdr-core, Playwright CLI, and audio-separator have
 explicit version and source
@@ -166,9 +170,18 @@ and dependency hashes as well as refreshing their local flake inputs.
 The audio-separator overlay uses the stable Python package set; its Python
 ONNX dependency is distinct from the separately installed unstable ONNX Runtime.
 
+The pinned tool releases are Herdr app 0.1.18, herdr-core 0.1.23,
+Playwright CLI 0.1.25, and audio-separator 0.49.1. The refreshed unstable input
+provides OMP 19.4.0, Claude Code 2.1.332, Codex 0.172.0, and ONNX Runtime 1.27.1.
+Build before switching; a completed build alone does not upgrade running
+programs. Keep important agent sessions running and restart their clients only
+when convenient. The iPhone app is updated separately through the App Store.
+
 The herdr-core boot unit starts the upstream-managed runtime without stopping
 it on Home Manager switches. Closing a desktop or phone client leaves agents
 running; rebooting still ends their programs.
 
 Apply the updated toolchain with the exact rebuild command documented above.
+Then run `hc server restart` using the newly installed core client to pick up
+the new runtime without ending existing terminals.
 Restart existing agent applications when convenient to use their new binaries.

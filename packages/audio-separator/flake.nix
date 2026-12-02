@@ -70,13 +70,13 @@
 
           audio-separator = pp.buildPythonApplication rec {
             pname = "audio-separator";
-            version = "0.48.0";
+            version = "0.49.1";
             pyproject = true;
             disabled = py.pythonOlder "3.10" || py.version == "3.14.1";
             src = pp.fetchPypi {
               pname = "audio_separator";
               inherit version;
-              hash = "sha256-X4D0AyqoRNXotclYpEDD1wK/A+iiwWO/GZ4CPpmeppU=";
+              hash = "sha256-31LLYIh9Lev+YXHR/TyBfrw9SJhbIzjtKQKCCrTUuoU=";
             };
 
             postPatch = ''

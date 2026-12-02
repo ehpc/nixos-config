@@ -17,16 +17,16 @@
         pkgs:
         pkgs.buildNpmPackage rec {
           pname = "playwright-cli";
-          version = "0.1.23";
+          version = "0.1.25";
 
           src = pkgs.fetchFromGitHub {
             owner = "microsoft";
             repo = "playwright-cli";
             rev = "v${version}";
-            hash = "sha256-MqeB9U8676YOlB6JbX5Dcp2PeWftQcmbTUPp9dS5t+U=";
+            hash = "sha256-WCtATa/1WKl7XJxvgrbgslKdH0vh4Bf/p6VX3nGC9rQ=";
           };
 
-          npmDepsHash = "sha256-GQjH0Zwf9cYuuM6m4mM2Xwz6qWuJTsXsj0nCSm71BlY=";
+          npmDepsHash = "sha256-sewzAMYMgoJTIwK/Jlejhlxh3dyozlAzfD2czioCWAo=";
 
           nativeBuildInputs = [ pkgs.makeWrapper ];
 

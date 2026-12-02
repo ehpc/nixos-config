@@ -112,7 +112,6 @@
 
     # Browsers
     firefox
-    (wrapFirefox (firefox-unwrapped.override { pipewireSupport = true; }) { })
     google-chrome
 
     # Media
