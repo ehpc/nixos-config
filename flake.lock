@@ -53,6 +53,38 @@
         "type": "github"
       }
     },
+    "herdr-app": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "path": "./packages/herdr-app",
+        "type": "path"
+      },
+      "original": {
+        "path": "./packages/herdr-app",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "herdr-core": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "path": "./packages/herdr-core",
+        "type": "path"
+      },
+      "original": {
+        "path": "./packages/herdr-core",
+        "type": "path"
+      },
+      "parent": []
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -163,6 +195,8 @@
     "root": {
       "inputs": {
         "audio-separator": "audio-separator",
+        "herdr-app": "herdr-app",
+        "herdr-core": "herdr-core",
         "home-manager": "home-manager",
         "nix-darwin": "nix-darwin",
         "nix-flatpak": "nix-flatpak",
@@ -170,7 +204,6 @@
         "nixpkgs-unstable": "nixpkgs-unstable",
         "playwright-cli": "playwright-cli",
         "sops-nix": "sops-nix",
-        "wherdr": "wherdr",
         "zen-browser": "zen-browser"
       }
     },
@@ -223,22 +256,6 @@
         "repo": "default",
         "type": "github"
       }
-    },
-    "wherdr": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "path": "./packages/wherdr",
-        "type": "path"
-      },
-      "original": {
-        "path": "./packages/wherdr",
-        "type": "path"
-      },
-      "parent": []
     },
     "zen-browser": {
       "inputs": {

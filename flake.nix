@@ -28,8 +28,12 @@
       url = "path:./packages/playwright-cli";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    wherdr = {
-      url = "path:./packages/wherdr";
+    herdr-core = {
+      url = "path:./packages/herdr-core";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    herdr-app = {
+      url = "path:./packages/herdr-app";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     audio-separator = {
@@ -47,7 +51,8 @@
       home-manager,
       sops-nix,
       playwright-cli,
-      wherdr,
+      herdr-core,
+      herdr-app,
       audio-separator,
       ...
     }:
@@ -81,7 +86,8 @@
               pkgsUnstable
               isDarwin
               playwright-cli
-              wherdr
+              herdr-core
+              herdr-app
               audio-separator
               ;
           };

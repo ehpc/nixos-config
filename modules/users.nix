@@ -9,7 +9,7 @@
     else
       {
         isNormalUser = true;
-        # Start user services, including wherdr, at boot and keep them after logout.
+        # Start user services, including herdr-core, at boot and keep them after logout.
         linger = true;
         description = "ehpc";
         home = "/home/ehpc";

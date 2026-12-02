@@ -40,51 +40,58 @@ judge; native box-location judgments are unavailable. Image generation stays on
 Codex without a cross-provider fallback. Codex subscription allowance is not
 billed at API token prices; OpenRouter fallback requests spend OpenRouter credits.
 
-## wherdr phone access
+## Official Herdr app and iPhone access
 
-`home-manager/programs/wherdr.nix` starts the headless Herdr server and the
-wherdr web client, which listens on `127.0.0.1:7683`. wherdr pulls in
-`herdr.service` and starts after its startup
-job completes. The Herdr service uses the existing default session and user
-profile PATH so saved supported agent conversations can resume.
-User lingering in `modules/users.nix` starts user services at boot and keeps them
-running after logout. `modules/tailscale.nix` starts `wherdr-serve.service`,
-which publishes private HTTPS on port 7683 through Tailscale Serve. Systemd
-owns the foreground Serve process and restarts it with tailscaled.
-No public Funnel route or additional firewall port is enabled.
+`home-manager/programs/herdr.nix` installs the official Herdr app 0.1.18 and
+herdr-core 0.1.22 from pinned, checksum-verified releases in
+`packages/herdr-app` and `packages/herdr-core`. Updates are made through Nix,
+not the apps' mutable installers. `hc`, `herdr-core`, and `herdr-app` also have
+managed launchers in `~/.local/bin`.
 
-Apply the configuration:
+The `herdr-core` user service starts the runtime at boot. Core manages its own
+transient systemd services and terminal holders; the startup unit deliberately
+does not stop them on a Home Manager switch. User lingering keeps the user
+manager running without a desktop login. Check with:
 
 ```sh
-sudo nixos-rebuild switch --flake .#ehpc-desktop
+systemctl --user status herdr-core
+hc server status
+hc ls
 ```
 
-The package is pinned to wherdr 2.5.0 in `packages/wherdr/flake.nix`; upgrades
-are applied through the rebuild above, not wherdr's in-app updater.
-Passkeys and settings remain in `~/.local/share/wherdr`.
-Back up that directory before upgrading from 1.x. Version 2 removes the legacy
-herdr-projects 0.2 integration; its Board requires herdr-projects 1.2.1 or later.
-Herdr itself still requires version 0.9.1 or later. After upgrading, open each
-browser once to migrate shared display preferences into `settings.json`.
+Install the official Herdr iPhone app (`https://apps.apple.com/app/id6828898364`)
+and connect over Tailscale SSH to `ehpc@ehpc-desktop.badger-procyon.ts.net`
+(port 22; Tailscale IPv4 `100.65.87.87`). Both phone and desktop must be signed
+in to Tailscale. The phone talks to herdr-core, not the old Herdr TUI server.
+This path needs no web server, passkey, HTTPS certificate, or Tailscale Serve.
 
-Tailscale must already be signed in on this computer, with MagicDNS and HTTPS
-certificates enabled for the tailnet. On a fresh installation, run
-`sudo tailscale up` and sign in first; credentials are not stored in this repo.
-Connect the phone to the same tailnet, then run `wherdr phone` for the HTTPS
-address and QR code. Enable the passkey lock on that HTTPS address, not localhost.
+Tailscale SSH must have a control-plane SSH rule allowing the phone's identity
+to log in as `ehpc`, plus network permission for TCP 22. Local Nix's `--ssh`
+flag enables the server but cannot create those tailnet access rules. The
+desktop currently uses `tag:secure`; scope any SSH grant to the intended user
+and destination tag, not all users or root.
 
-Check startup with `systemctl status wherdr-serve` and
-`systemctl --user status herdr wherdr`. Both Herdr and the web client start
-at boot, without a desktop login. Herdr restores saved layouts and supported
-agent session references; arbitrary running shell commands do not survive reboot.
-If a manually started Herdr server already exists, the service skips startup
-without interrupting it; the boot-managed server takes over on the next boot.
+Start a new OMP terminal with:
+
+```sh
+hc run --bg --name omp-phone --cwd ~/nixos-config omp
+hc read omp-phone --lines 40
+hc attach omp-phone
+```
+
+Detach with Ctrl+\\. Saved OMP conversations can be resumed in a new terminal,
+but running agents from Herdr TUI cannot be transferred into herdr-core.
+Closing a client does not end terminals; reboot still ends running programs.
+
+Herdr TUI, wherdr, its plugin, and the port-7683 Serve route are no longer part
+of this configuration. Historical state under `~/.config/herdr` and
+`~/.local/share/wherdr` is retained; removing the old services does not erase it.
 
 ## Display power saving
 
 `home-manager/settings/dconf.nix` sets GNOME's idle timeout to 15 minutes.
 GNOME uses monitor power saving (DPMS) after inactivity; the PC does not
-automatically suspend on AC power, keeping wherdr and agents available.
+automatically suspend on AC power, keeping herdr-core and agents available.
 Applications that inhibit GNOME idle handling can delay display power saving.
 A monitor's standby LED may remain lit even when DPMS is off; this is not a
 full mains-power shutdown.
@@ -109,7 +116,7 @@ the longer timeout. No permanent `NOPASSWD` permission is granted.
 
 This remains root-equivalent access: anyone able to edit this configuration
 and use the authenticated rebuild can install arbitrary root activation code.
-Keep wherdr protected by its passkey lock and restrict tailnet access.
+Restrict Tailscale SSH access to the intended identities and local user account.
 
 ## Wi-Fi stability workaround
 
@@ -137,24 +144,22 @@ nmcli connection up uuid 6ba4853b-ef52-4935-8fe8-002c1e5068b2
 
 ## Updating AI tools
 
-omp, Claude Code, Codex, Herdr, and the standalone ONNX Runtime come from the
+omp, Claude Code, Codex, and the standalone ONNX Runtime come from the
 shared `nixpkgs-unstable` input. Updating that input also updates unrelated
 unstable desktop and audio packages; the stable NixOS input is separate.
 The current refresh uses nixpkgs revision
 `1c89083e451e891152365b799595cf7790a43325`.
 
-wherdr, Playwright CLI, and audio-separator have explicit version and source
+The official Herdr app and herdr-core, Playwright CLI, and audio-separator have
+explicit version and source
 hash pins in their respective `packages/*/flake.nix` files. Update those pins
 and dependency hashes as well as refreshing their local flake inputs.
 The audio-separator overlay uses the stable Python package set; its Python
 ONNX dependency is distinct from the separately installed unstable ONNX Runtime.
 
-Herdr's user service uses `X-SwitchMethod=keep-old`, so rebuilding installs its
-new binary without restarting a running server and interrupting agents. The
-server uses the new version on its next start. Wait for important work to finish
-before deliberately restarting it or rebooting; live shell processes do not
-survive a full server restart.
+The herdr-core boot unit starts the upstream-managed runtime without stopping
+it on Home Manager switches. Closing a desktop or phone client leaves agents
+running; rebooting still ends their programs.
 
 Apply the updated toolchain with the exact rebuild command documented above.
-Restart existing agent applications when convenient to use their new binaries,
-and refresh wherdr in the browser.
+Restart existing agent applications when convenient to use their new binaries.

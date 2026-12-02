@@ -7,7 +7,8 @@
   system,
   nixpkgs,
   playwright-cli,
-  wherdr,
+  herdr-core,
+  herdr-app,
   audio-separator,
   ...
 }:
@@ -36,7 +37,8 @@
   nixpkgs.config.permittedInsecurePackages = [ ];
   nixpkgs.overlays = [
     playwright-cli.overlays.default
-    wherdr.overlays.default
+    herdr-core.overlays.default
+    herdr-app.overlays.default
     audio-separator.overlays.default
   ];
 
