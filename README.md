@@ -3,6 +3,11 @@ My NixOS configurations
 
 Common system CLI tools, including OpenSSL (`openssl`), are declared in
 `modules/system-packages.nix` and installed on the system PATH after a rebuild.
+VPN support uses Amnezia VPN; sing-box is not installed or enabled.
+
+Launch JACK applications with `pw-jack <application>`; PipeWire no longer sets
+a global JACK `LD_LIBRARY_PATH` override. Restart existing sessions to clear the
+old environment after rebuilding.
 
 ## omp settings
 
@@ -47,6 +52,10 @@ herdr-core 0.1.22 from pinned, checksum-verified releases in
 `packages/herdr-app` and `packages/herdr-core`. Updates are made through Nix,
 not the apps' mutable installers. `hc`, `herdr-core`, and `herdr-app` also have
 managed launchers in `~/.local/bin`.
+
+When migrating from unmanaged launchers or systemd units, first move conflicting
+symlinks to unused backup paths, then rebuild. Home Manager's
+`backupFileExtension` only backs up regular files, not unmanaged symlinks.
 
 The `herdr-core` user service starts the runtime at boot. Core manages its own
 transient systemd services and terminal holders; the startup unit deliberately
